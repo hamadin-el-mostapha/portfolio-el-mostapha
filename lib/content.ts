@@ -57,7 +57,8 @@ export function validateContent(input: unknown): Content | null {
     const title = str(p.title, 120);
     const description = str(p.description, 2000);
     const link = str(p.link, 500);
-    if (!id || !title || description === null || link === null) return null;
+    const image = str(p.image ?? "", 500);
+    if (!id || !title || description === null || link === null || image === null) return null;
     if (link && !/^https?:\/\//i.test(link)) return null;
     if (!Array.isArray(p.technologies) || p.technologies.length > 20) return null;
     const technologies: string[] = [];
@@ -66,7 +67,7 @@ export function validateContent(input: unknown): Content | null {
       if (!tech) return null;
       technologies.push(tech);
     }
-    projects.push({ id, title, description, technologies, link, featured: p.featured === true });
+    projects.push({ id, title, description, technologies, link, image, featured: p.featured === true });
   }
 
   if (!Array.isArray(input.languages) || input.languages.length > 20) return null;
