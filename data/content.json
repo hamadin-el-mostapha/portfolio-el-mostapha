@@ -1,8 +1,8 @@
 {
   "name": "HAMADIN EL MOSTAPHA",
   "headline": "Développeur Web Full Stack",
-  "intro": "Étudiant en Technicien Spécialisé en Développement Digital au CMC Béni Mellal (2025–2027), je construis des applications web modernes avec JavaScript, React, PHP et MySQL.",
-  "about": "Passionné par le développement web, je transforme des idées en sites et applications réels. Mon projet principal, LettMotes, aide les étudiants à générer des lettres de motivation personnalisées et honnêtes grâce à l'analyse de leur CV et à la recherche automatique de l'entreprise. J'aime le code propre, les interfaces soignées et les produits qui résolvent de vrais problèmes.",
+  "intro": "Développeur Web Full Stack basé à Béni Mellal, je construis des applications web modernes, sécurisées et déployées en production avec JavaScript, React, PHP et MySQL.",
+  "about": "Passionné par le développement web, je transforme des idées en sites et applications réels. Mon projet principal, LettMotes, aide les candidats à générer des lettres de motivation personnalisées et honnêtes grâce à l'analyse de leur CV et à la recherche automatique de l'entreprise. J'aime le code propre, les interfaces soignées et les produits qui résolvent de vrais problèmes.",
   "slogan": "Turning ideas into real websites",
   "location": "Béni Mellal, Maroc",
   "formation": "Technicien Spécialisé en Développement Digital — CMC Béni Mellal (2025–2027)",
@@ -66,6 +66,24 @@
       "name": "GitHub",
       "category": "Outils",
       "level": "Intermédiaire"
+    },
+    {
+      "id": "microsoft-word",
+      "name": "Microsoft Word",
+      "category": "Bureautique",
+      "level": "Intermédiaire"
+    },
+    {
+      "id": "microsoft-excel",
+      "name": "Microsoft Excel",
+      "category": "Bureautique",
+      "level": "Intermédiaire"
+    },
+    {
+      "id": "microsoft-powerpoint",
+      "name": "Microsoft PowerPoint",
+      "category": "Bureautique",
+      "level": "Intermédiaire"
     }
   ],
   "projects": [
@@ -80,7 +98,8 @@
         "IA"
       ],
       "link": "https://lettmotes.vercel.app",
-      "featured": true
+      "featured": true,
+      "image": "/projet-lettmotes.jpg"
     },
     {
       "id": "memoria-duel",
@@ -92,7 +111,8 @@
         "TypeScript"
       ],
       "link": "https://github.com/hamadin-el-mostapha",
-      "featured": false
+      "featured": false,
+      "image": "/projet-memoria.svg"
     },
     {
       "id": "realtime-markdown-viewer",
@@ -104,7 +124,8 @@
         "Markdown"
       ],
       "link": "https://github.com/hamadin-el-mostapha",
-      "featured": false
+      "featured": false,
+      "image": "/projet-markdown.svg"
     }
   ],
   "languages": [
