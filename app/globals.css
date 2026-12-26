@@ -1,115 +1,25 @@
+@import url("https://fonts.googleapis.com/css2?family=Anton&family=Great+Vibes&family=Manrope:wght@400;500;600;700;800&display=swap");
 @import "tailwindcss";
 
 @theme {
-  --color-navy-950: #040b1e;
-  --color-navy-900: #071233;
-  --color-navy-800: #0a1a45;
-  --color-royal-600: #1d4ed8;
-  --color-royal-500: #2563eb;
-  --color-sky-brand: #0ea5e9;
-  --font-sans: ui-sans-system, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  --font-mono: ui-monospace, "SF Mono", "Cascadia Code", Consolas, monospace;
+  --color-ink: #050505;
+  --color-coal: #0d0d0d;
+  --color-smoke: #161616;
+  --color-blood: #e10600;
+  --color-blood-dark: #8f0400;
+  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Anton", "Arial Narrow", sans-serif;
+  --font-script: "Great Vibes", cursive;
 }
 
-html {
-  scroll-behavior: smooth;
-}
-
-body {
-  background-color: var(--color-navy-950);
-  color: #e6edff;
-  font-family: var(--font-sans);
-}
-
-::selection {
-  background: var(--color-royal-500);
-  color: white;
-}
-
-/* Halos d'arrière-plan qui respirent lentement */
-@keyframes breathe {
-  0%,
-  100% {
-    opacity: 0.55;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.9;
-    transform: scale(1.08);
-  }
-}
-.halo {
-  animation: breathe 9s ease-in-out infinite;
-}
-
-/* Entrée du hero en cascade */
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(24px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-.rise {
-  opacity: 0;
-  animation: rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-.rise-1 { animation-delay: 0.05s; }
-.rise-2 { animation-delay: 0.15s; }
-.rise-3 { animation-delay: 0.25s; }
-.rise-4 { animation-delay: 0.35s; }
-.rise-5 { animation-delay: 0.45s; }
-
-/* Révélation au scroll (activée par le composant Reveal) */
-.reveal {
-  opacity: 0;
-  transform: translateY(28px);
-  transition:
-    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.reveal.is-visible {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-/* Curseur de l'effet de frappe */
-@keyframes blink {
-  0%,
-  100% { opacity: 1; }
-  50% { opacity: 0; }
-}
-.caret {
-  animation: blink 1s step-end infinite;
-}
-
-/* Point pulsant « En ligne » */
-@keyframes pulse-dot {
-  0% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.55); }
-  70% { box-shadow: 0 0 0 7px rgba(56, 189, 248, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0); }
-}
-.pulse-dot {
-  animation: pulse-dot 2s ease-out infinite;
-}
+html { scroll-behavior: smooth; }
+body { background: #050505; color: #f5f5f5; font-family: var(--font-sans); }
+::selection { background: #e10600; color: #fff; }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-  .halo,
-  .rise,
-  .caret,
-  .pulse-dot {
-    animation: none;
-  }
-  .rise,
-  .reveal {
-    opacity: 1;
-    transform: none;
-    transition: none;
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
 }
