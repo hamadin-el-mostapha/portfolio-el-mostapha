@@ -1,7 +1,7 @@
 import { readContent } from "@/lib/content";
 import PortfolioClient from "@/components/PortfolioClient";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export default async function Home() {
   const content = await readContent();
