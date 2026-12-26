@@ -1,0 +1,132 @@
+{
+  "name": "HAMADIN EL MOSTAPHA",
+  "headline": "Développeur Web Junior",
+  "intro": "Étudiant en Technicien Spécialisé en Développement Digital au CMC Béni Mellal (2025–2027), je construis des applications web modernes avec JavaScript, React, PHP et MySQL.",
+  "about": "Passionné par le développement web, je transforme des idées en sites et applications réels. Mon projet principal, LettMotes, aide les étudiants à générer des lettres de motivation personnalisées et honnêtes grâce à l'analyse de leur CV et à la recherche automatique de l'entreprise. J'aime le code propre, les interfaces soignées et les produits qui résolvent de vrais problèmes.",
+  "slogan": "Turning ideas into real websites",
+  "location": "Béni Mellal, Maroc",
+  "formation": "Technicien Spécialisé en Développement Digital — CMC Béni Mellal (2025–2027)",
+  "skills": [
+    {
+      "id": "javascript",
+      "name": "JavaScript",
+      "category": "Langages",
+      "level": "Avancé"
+    },
+    {
+      "id": "react",
+      "name": "React",
+      "category": "Frontend",
+      "level": "Avancé"
+    },
+    {
+      "id": "php",
+      "name": "PHP",
+      "category": "Backend",
+      "level": "Intermédiaire"
+    },
+    {
+      "id": "mysql",
+      "name": "MySQL",
+      "category": "Base de données",
+      "level": "Intermédiaire"
+    },
+    {
+      "id": "python",
+      "name": "Python",
+      "category": "Langages",
+      "level": "Intermédiaire"
+    },
+    {
+      "id": "html5",
+      "name": "HTML5",
+      "category": "Frontend",
+      "level": "Avancé"
+    },
+    {
+      "id": "css3",
+      "name": "CSS3",
+      "category": "Frontend",
+      "level": "Avancé"
+    },
+    {
+      "id": "nodejs",
+      "name": "Node.js",
+      "category": "Backend",
+      "level": "Notions"
+    },
+    {
+      "id": "git",
+      "name": "Git",
+      "category": "Outils",
+      "level": "Intermédiaire"
+    },
+    {
+      "id": "github",
+      "name": "GitHub",
+      "category": "Outils",
+      "level": "Intermédiaire"
+    }
+  ],
+  "projects": [
+    {
+      "id": "lettmotes",
+      "title": "LettMotes",
+      "description": "Générateur IA de lettres de motivation : analyse de compatibilité CV / offre, recherche automatique de l'entreprise (site officiel, activité, ville), lettre personnalisée en 3 paragraphes fidèle au CV, téléchargement PDF et Word.",
+      "technologies": [
+        "React",
+        "TypeScript",
+        "Node.js",
+        "IA"
+      ],
+      "link": "https://lettmotes.vercel.app",
+      "featured": true
+    },
+    {
+      "id": "memoria-duel",
+      "title": "Memoria Duel",
+      "description": "Jeu de mémoire interactif développé avec React, Vite et TypeScript : retourne les cartes, trouve les paires et bats ton meilleur score.",
+      "technologies": [
+        "React",
+        "Vite",
+        "TypeScript"
+      ],
+      "link": "https://github.com/hamadin-el-mostapha",
+      "featured": false
+    },
+    {
+      "id": "realtime-markdown-viewer",
+      "title": "Realtime Markdown Viewer",
+      "description": "Éditeur Markdown avec aperçu en temps réel : écris en Markdown et vois le rendu instantanément, en JavaScript et Node.js.",
+      "technologies": [
+        "JavaScript",
+        "Node.js",
+        "Markdown"
+      ],
+      "link": "https://github.com/hamadin-el-mostapha",
+      "featured": false
+    }
+  ],
+  "languages": [
+    {
+      "id": "arabe",
+      "name": "Arabe",
+      "level": "Langue natale"
+    },
+    {
+      "id": "francais",
+      "name": "Français",
+      "level": "Moyen"
+    },
+    {
+      "id": "anglais",
+      "name": "Anglais",
+      "level": "Bon"
+    }
+  ],
+  "links": {
+    "github": "https://github.com/hamadin-el-mostapha",
+    "linkedin": "https://www.linkedin.com/in/hamadin-el-mostapha-b40749457/",
+    "website": "https://lettmotes.vercel.app"
+  }
+}
