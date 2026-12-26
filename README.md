@@ -3,7 +3,7 @@
 Portfolio professionnel avec **espace admin** : ajoute des compétences et des projets, modifie les textes et les liens, **sans toucher au code**.
 
 - **Stack** : Next.js (App Router, TypeScript) + Tailwind CSS
-- **Design** : bleu nuit premium, dégradés bleu royal / ciel, animations sobres
+- **Design** : noir profond et rouge vif, mot « PORTFOLIO » géant, photo détourée, animations Motion + défilement doux Lenis
 - **Contenu** : stocké dans `data/content.json`, modifiable depuis `/admin`
 
 ## Prérequis
