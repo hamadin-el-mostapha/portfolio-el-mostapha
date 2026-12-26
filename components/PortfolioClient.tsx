@@ -1,23 +1,22 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import Image from "next/image";
-import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
-import Lenis from "lenis";
+import { LazyMotion, domAnimation, m, useReducedMotion } from "motion/react";
 import type { Content } from "@/lib/types";
 
 const fadeUp = {
-  hidden: { opacity: 0, y: 40 },
+  hidden: { opacity: 0, y: 18 },
   show: (i: number = 0) => ({
     opacity: 1,
     y: 0,
-    transition: { duration: 0.7, delay: i * 0.12, ease: [0.22, 1, 0.36, 1] as const },
+    transition: { duration: 0.45, delay: i * 0.06, ease: [0.22, 1, 0.36, 1] as const },
   }),
 };
 
 function SectionTitle({ children }: { children: string }) {
   return (
-    <motion.h2
+    <m.h2
       variants={fadeUp}
       initial="hidden"
       whileInView="show"
@@ -26,29 +25,34 @@ function SectionTitle({ children }: { children: string }) {
     >
       {children}
       <span className="text-blood">.</span>
-    </motion.h2>
+    </m.h2>
   );
 }
 
 export default function PortfolioClient({ content }: { content: Content }) {
   const reduce = useReducedMotion();
-  const heroRef = useRef<HTMLElement>(null);
-  const { scrollYProgress } = useScroll({ target: heroRef, offset: ["start start", "end start"] });
-  const wordY = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : 120]);
-  const photoY = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : -60]);
 
   useEffect(() => {
     if (reduce) return;
-    const lenis = new Lenis({ duration: 1.15 });
+    // Smooth scroll only on desktop with a precise pointer: on touch it
+    // fights native scrolling and makes the page feel blocked.
+    if (!window.matchMedia("(hover: hover) and (pointer: fine) and (min-width: 1024px)").matches) return;
     let raf = 0;
-    const loop = (time: number) => {
-      lenis.raf(time);
+    let lenis: { raf: (t: number) => void; destroy: () => void } | undefined;
+    let cancelled = false;
+    import("lenis").then(({ default: Lenis }) => {
+      if (cancelled) return;
+      lenis = new Lenis({ duration: 1.0 });
+      const loop = (time: number) => {
+        lenis?.raf(time);
+        raf = requestAnimationFrame(loop);
+      };
       raf = requestAnimationFrame(loop);
-    };
-    raf = requestAnimationFrame(loop);
+    });
     return () => {
+      cancelled = true;
       cancelAnimationFrame(raf);
-      lenis.destroy();
+      lenis?.destroy();
     };
   }, [reduce]);
 
@@ -60,9 +64,10 @@ export default function PortfolioClient({ content }: { content: Content }) {
   ];
 
   return (
+    <LazyMotion features={domAnimation} strict>
     <main className="bg-ink text-white overflow-x-clip">
       {/* Nav */}
-      <header className="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-ink/85 backdrop-blur">
+      <header className="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-ink/95">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-3 sm:px-8">
           <a href="#accueil" className="font-display text-lg tracking-wider uppercase">
             Hamadin<span className="text-blood">.</span>
@@ -88,32 +93,31 @@ export default function PortfolioClient({ content }: { content: Content }) {
       </header>
 
       {/* Hero */}
-      <section id="accueil" ref={heroRef} className="relative min-h-screen overflow-hidden pt-24">
-        <div className="pointer-events-none absolute top-1/3 left-1/2 h-[34rem] w-[34rem] -translate-x-1/2 rounded-full bg-blood/25 blur-[130px]" />
-        <motion.h1
-          style={{ y: wordY }}
+      <section id="accueil" className="relative min-h-screen overflow-hidden pt-24">
+        <div aria-hidden className="pointer-events-none absolute top-0 left-1/2 h-[42rem] w-[42rem] -translate-x-1/2" style={{ background: "radial-gradient(circle, rgba(225,6,0,0.22) 0%, transparent 65%)" }} />
+        <m.h1
           aria-hidden
           className="font-display pointer-events-none absolute inset-x-0 top-20 text-center text-[19vw] leading-none tracking-tight text-blood select-none lg:text-[15.5rem]"
         >
           {"PORTFOLIO".split("").map((letter, i) => (
-            <motion.span
+            <m.span
               key={i}
-              initial={{ opacity: 0, y: 90 }}
+              initial={reduce ? false : { opacity: 0, y: 36 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.05 * i, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.5, delay: 0.03 * i, ease: [0.22, 1, 0.36, 1] }}
               className="inline-block"
             >
               {letter}
-            </motion.span>
+            </m.span>
           ))}
-        </motion.h1>
+        </m.h1>
 
         <div className="relative mx-auto grid max-w-7xl items-end gap-10 px-5 pt-[34vw] pb-16 sm:px-8 lg:grid-cols-[1.1fr_0.9fr] lg:pt-72">
           <div className="relative z-20">
-            <motion.p variants={fadeUp} initial="hidden" animate="show" custom={2} className="font-script text-5xl text-white/90">
+            <m.p variants={fadeUp} initial="hidden" animate="show" custom={2} className="font-script text-5xl text-white/90">
               Hello, I&apos;m
-            </motion.p>
-            <motion.p
+            </m.p>
+            <m.p
               variants={fadeUp}
               initial="hidden"
               animate="show"
@@ -123,22 +127,22 @@ export default function PortfolioClient({ content }: { content: Content }) {
               Hamadin
               <br />
               El Mostapha
-            </motion.p>
-            <motion.p variants={fadeUp} initial="hidden" animate="show" custom={4} className="mt-4 text-xl font-extrabold tracking-wide text-blood uppercase">
+            </m.p>
+            <m.p variants={fadeUp} initial="hidden" animate="show" custom={4} className="mt-4 text-xl font-extrabold tracking-wide text-blood uppercase">
               {content.headline}
-            </motion.p>
-            <motion.p variants={fadeUp} initial="hidden" animate="show" custom={5} className="mt-4 max-w-xl text-white/70">
+            </m.p>
+            <m.p variants={fadeUp} initial="hidden" animate="show" custom={5} className="mt-4 max-w-xl text-white/70">
               {content.intro}
-            </motion.p>
-            <motion.div variants={fadeUp} initial="hidden" animate="show" custom={6} className="mt-7 flex flex-wrap gap-3">
+            </m.p>
+            <m.div variants={fadeUp} initial="hidden" animate="show" custom={6} className="mt-7 flex flex-wrap gap-3">
               <a href="#projets" className="rounded-full bg-blood px-6 py-3 font-bold transition hover:-translate-y-0.5 hover:bg-blood-dark">
                 Voir mes projets
               </a>
               <a href="#contact" className="rounded-full border border-white/30 px-6 py-3 font-bold transition hover:border-blood hover:text-blood">
                 Me contacter
               </a>
-            </motion.div>
-            <motion.dl variants={fadeUp} initial="hidden" animate="show" custom={7} className="mt-10 flex gap-10">
+            </m.div>
+            <m.dl variants={fadeUp} initial="hidden" animate="show" custom={7} className="mt-10 flex gap-10">
               {stats.map((s) => (
                 <div key={s.label}>
                   <dt className="sr-only">{s.label}</dt>
@@ -146,30 +150,32 @@ export default function PortfolioClient({ content }: { content: Content }) {
                   <dd className="text-xs font-bold tracking-widest text-white/60 uppercase">{s.label}</dd>
                 </div>
               ))}
-            </motion.dl>
+            </m.dl>
           </div>
 
-          <motion.div style={{ y: photoY }} className="relative z-10 mx-auto w-full max-w-md lg:max-w-none">
-            <div className="absolute inset-x-8 bottom-0 h-3/4 rounded-full bg-blood/35 blur-[90px]" />
-            <motion.div
-              initial={{ opacity: 0, y: 70 }}
+          <div className="relative z-10 mx-auto w-full max-w-md lg:max-w-none">
+            <div aria-hidden className="absolute inset-x-0 bottom-0 h-4/5" style={{ background: "radial-gradient(ellipse at 50% 80%, rgba(225,6,0,0.32) 0%, transparent 65%)" }} />
+            <m.div
+              initial={reduce ? false : { opacity: 0, y: 24 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.9, delay: 0.35, ease: [0.22, 1, 0.36, 1] }}
-              className="relative [mask-image:linear-gradient(to_bottom,black_82%,transparent_99%)]"
+              transition={{ duration: 0.55, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              className="relative"
             >
               <Image
-                src="/photo-detouree.png"
+                src="/photo-detouree.webp"
                 alt="Hamadin El Mostapha"
-                width={1024}
-                height={1024}
+                width={800}
+                height={725}
                 priority
-                className="w-full object-contain drop-shadow-[0_25px_45px_rgba(225,6,0,0.35)]"
+                sizes="(max-width: 1024px) 90vw, 560px"
+                className="w-full object-contain"
               />
-            </motion.div>
+              <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-ink to-transparent" />
+            </m.div>
             <p className="relative mt-2 text-center text-sm font-semibold text-white/60">
               {content.slogan} — {content.location}
             </p>
-          </motion.div>
+          </div>
         </div>
       </section>
 
@@ -177,7 +183,7 @@ export default function PortfolioClient({ content }: { content: Content }) {
       <section className="border-t border-white/10">
         <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8">
           <SectionTitle>À propos</SectionTitle>
-          <motion.p
+          <m.p
             variants={fadeUp}
             initial="hidden"
             whileInView="show"
@@ -185,7 +191,7 @@ export default function PortfolioClient({ content }: { content: Content }) {
             className="mt-6 max-w-3xl text-lg leading-relaxed text-white/75"
           >
             {content.about}
-          </motion.p>
+          </m.p>
         </div>
       </section>
 
@@ -195,7 +201,7 @@ export default function PortfolioClient({ content }: { content: Content }) {
           <SectionTitle>Projets sélectionnés</SectionTitle>
           <div className="mt-12 grid gap-8 md:grid-cols-3">
             {content.projects.map((p, i) => (
-              <motion.article
+              <m.article
                 key={p.id}
                 variants={fadeUp}
                 initial="hidden"
@@ -207,10 +213,14 @@ export default function PortfolioClient({ content }: { content: Content }) {
               >
                 {p.image ? (
                   <div className="overflow-hidden">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
+                    <Image
                       src={p.image}
                       alt={p.title}
+                      width={960}
+                      height={600}
+                      loading="lazy"
+                      sizes="(max-width: 768px) 100vw, 33vw"
+                      unoptimized={p.image.endsWith(".svg")}
                       className="aspect-[16/10] w-full object-cover transition duration-500 group-hover:scale-105"
                     />
                   </div>
@@ -232,7 +242,7 @@ export default function PortfolioClient({ content }: { content: Content }) {
                     </a>
                   ) : null}
                 </div>
-              </motion.article>
+              </m.article>
             ))}
           </div>
         </div>
@@ -243,11 +253,11 @@ export default function PortfolioClient({ content }: { content: Content }) {
         <div className="mx-auto grid max-w-7xl gap-14 px-5 py-20 sm:px-8 lg:grid-cols-[0.9fr_1.1fr]">
           <div>
             <SectionTitle>Formation</SectionTitle>
-            <motion.div variants={fadeUp} initial="hidden" whileInView="show" viewport={{ once: true }} className="mt-8 border-l-2 border-blood pl-5">
+            <m.div variants={fadeUp} initial="hidden" whileInView="show" viewport={{ once: true }} className="mt-8 border-l-2 border-blood pl-5">
               <p className="text-lg font-bold">{content.formation}</p>
               <p className="mt-2 text-white/65">{content.location}</p>
-            </motion.div>
-            <motion.div variants={fadeUp} initial="hidden" whileInView="show" viewport={{ once: true }} custom={1} className="mt-10">
+            </m.div>
+            <m.div variants={fadeUp} initial="hidden" whileInView="show" viewport={{ once: true }} custom={1} className="mt-10">
               <h3 className="font-display text-2xl tracking-wide uppercase">Langues</h3>
               <ul className="mt-4 space-y-2 text-white/75">
                 {content.languages.map((l) => (
@@ -257,13 +267,13 @@ export default function PortfolioClient({ content }: { content: Content }) {
                   </li>
                 ))}
               </ul>
-            </motion.div>
+            </m.div>
           </div>
           <div>
             <SectionTitle>Compétences</SectionTitle>
             <div className="mt-8 space-y-7">
               {categories.map((cat, ci) => (
-                <motion.div key={cat} variants={fadeUp} initial="hidden" whileInView="show" viewport={{ once: true }} custom={ci}>
+                <m.div key={cat} variants={fadeUp} initial="hidden" whileInView="show" viewport={{ once: true }} custom={ci}>
                   <h3 className="text-sm font-extrabold tracking-widest text-blood uppercase">{cat}</h3>
                   <ul className="mt-3 flex flex-wrap gap-2">
                     {content.skills
@@ -278,7 +288,7 @@ export default function PortfolioClient({ content }: { content: Content }) {
                         </li>
                       ))}
                   </ul>
-                </motion.div>
+                </m.div>
               ))}
             </div>
           </div>
@@ -288,7 +298,7 @@ export default function PortfolioClient({ content }: { content: Content }) {
       {/* Contact */}
       <section id="contact" className="border-t border-white/10 bg-coal">
         <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8">
-          <motion.h2
+          <m.h2
             variants={fadeUp}
             initial="hidden"
             whileInView="show"
@@ -298,8 +308,8 @@ export default function PortfolioClient({ content }: { content: Content }) {
             Let&apos;s work
             <br />
             <span className="text-blood">together</span>
-          </motion.h2>
-          <motion.div variants={fadeUp} initial="hidden" whileInView="show" viewport={{ once: true }} custom={1} className="mt-10 flex flex-wrap gap-3">
+          </m.h2>
+          <m.div variants={fadeUp} initial="hidden" whileInView="show" viewport={{ once: true }} custom={1} className="mt-10 flex flex-wrap gap-3">
             <a href={content.links.github} target="_blank" rel="noreferrer" className="rounded-full border border-white/25 px-6 py-3 font-bold transition hover:border-blood hover:text-blood">
               GitHub
             </a>
@@ -309,12 +319,13 @@ export default function PortfolioClient({ content }: { content: Content }) {
             <a href="/CV-Hamadin-El-Mostapha.pdf" download className="rounded-full bg-blood px-6 py-3 font-bold transition hover:-translate-y-0.5 hover:bg-blood-dark">
               Télécharger mon CV
             </a>
-          </motion.div>
+          </m.div>
           <p className="mt-12 text-sm text-white/45">
             © {new Date().getFullYear()} {content.name} — {content.location}
           </p>
         </div>
       </section>
     </main>
+    </LazyMotion>
   );
 }
