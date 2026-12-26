@@ -4,13 +4,13 @@ import { useState } from "react";
 import type { Content, Language, Project, Skill } from "@/lib/types";
 
 const inputCls =
-  "w-full rounded-xl border border-blue-400/25 bg-navy-950/70 px-4 py-2.5 text-blue-50 placeholder-blue-200/40 outline-none transition focus:border-sky-400 focus:ring-2 focus:ring-sky-400/30";
-const labelCls = "mb-1.5 block text-sm font-medium text-blue-100/85";
-const cardCls = "rounded-3xl border border-blue-400/15 bg-navy-900/70 p-6 shadow-lg shadow-blue-950/40";
+  "w-full rounded-xl border border-white/15 bg-black/70 px-4 py-2.5 text-white placeholder-white/35 outline-none transition focus:border-blood focus:ring-2 focus:ring-blood/30";
+const labelCls = "mb-1.5 block text-sm font-medium text-white/85";
+const cardCls = "rounded-3xl border border-white/10 bg-coal p-6 shadow-lg shadow-black/60";
 const btnPrimary =
-  "rounded-full bg-linear-to-r from-royal-600 to-sky-brand px-6 py-2.5 font-semibold text-white shadow-lg shadow-blue-900/50 transition hover:-translate-y-0.5 disabled:opacity-60";
+  "rounded-full bg-blood px-6 py-2.5 font-semibold text-white shadow-lg shadow-blood/30 transition hover:-translate-y-0.5 disabled:opacity-60";
 const btnGhost =
-  "rounded-full border border-blue-400/40 px-4 py-2 text-sm font-medium text-blue-100 transition hover:bg-blue-400/10";
+  "rounded-full border border-white/25 px-4 py-2 text-sm font-medium text-white transition hover:bg-white/10";
 const btnDanger =
   "rounded-full border border-red-400/40 px-4 py-2 text-sm font-medium text-red-200 transition hover:bg-red-400/10";
 
@@ -94,14 +94,14 @@ export default function AdminClient({
     return (
       <main className="relative flex min-h-screen items-center justify-center px-5">
         <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
-          <div className="halo absolute -top-32 left-1/2 h-96 w-160 -translate-x-1/2 rounded-full bg-royal-600/25 blur-3xl" />
+          <div className="halo absolute -top-32 left-1/2 h-96 w-160 -translate-x-1/2 rounded-full bg-blood/20 blur-3xl" />
         </div>
         <form onSubmit={login} className={`relative w-full max-w-md ${cardCls}`}>
-          <p className="font-mono text-xs tracking-widest text-sky-300 uppercase">Espace admin</p>
+          <p className="font-mono text-xs tracking-widest text-blood uppercase">Espace admin</p>
           <h1 className="mt-2 text-2xl font-bold">Portfolio — Connexion</h1>
-          <p className="mt-2 text-sm text-blue-100/75">
-            Entre le mot de passe défini dans <code className="font-mono text-sky-300">ADMIN_PASSWORD</code>{" "}
-            (fichier <code className="font-mono text-sky-300">.env.local</code>).
+          <p className="mt-2 text-sm text-white/70">
+            Entre le mot de passe défini dans <code className="font-mono text-blood">ADMIN_PASSWORD</code>{" "}
+            (fichier <code className="font-mono text-blood">.env.local</code>).
           </p>
           <label className={`${labelCls} mt-6`} htmlFor="password">
             Mot de passe
@@ -119,7 +119,7 @@ export default function AdminClient({
           <button type="submit" disabled={busy} className={`${btnPrimary} mt-6 w-full`}>
             {busy ? "Connexion…" : "Se connecter"}
           </button>
-          <a href="/" className="mt-4 block text-center text-sm text-blue-100/70 transition hover:text-white">
+          <a href="/" className="mt-4 block text-center text-sm text-white/60 transition hover:text-white">
             ← Retour au portfolio
           </a>
         </form>
@@ -139,14 +139,14 @@ export default function AdminClient({
   return (
     <main className="relative mx-auto min-h-screen max-w-5xl px-5 py-10">
       <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="halo absolute -top-32 left-1/2 h-96 w-160 -translate-x-1/2 rounded-full bg-royal-600/20 blur-3xl" />
+        <div className="halo absolute -top-32 left-1/2 h-96 w-160 -translate-x-1/2 rounded-full bg-blood/15 blur-3xl" />
       </div>
 
       <div className="relative flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p className="font-mono text-xs tracking-widest text-sky-300 uppercase">Espace admin</p>
+          <p className="font-mono text-xs tracking-widest text-blood uppercase">Espace admin</p>
           <h1 className="mt-1 text-3xl font-bold">Modifier le portfolio</h1>
-          <p className="mt-1 text-sm text-blue-100/75">
+          <p className="mt-1 text-sm text-white/70">
             Ajoute une compétence ou un projet, puis clique « Enregistrer » : le site se met à jour sans toucher au code.
           </p>
         </div>
@@ -161,7 +161,7 @@ export default function AdminClient({
       </div>
 
       {status && (
-        <p className="relative mt-6 rounded-2xl border border-blue-400/25 bg-navy-900/80 px-5 py-3 text-sm">{status}</p>
+        <p className="relative mt-6 rounded-2xl border border-blood/40 bg-coal px-5 py-3 text-sm">{status}</p>
       )}
 
       {/* Profil */}
@@ -214,7 +214,7 @@ export default function AdminClient({
         </div>
         <div className="mt-5 space-y-4">
           {content.skills.map((s) => (
-            <div key={s.id} className="grid items-end gap-3 rounded-2xl border border-blue-400/10 bg-navy-950/50 p-4 sm:grid-cols-[1fr_1fr_1fr_auto]">
+            <div key={s.id} className="grid items-end gap-3 rounded-2xl border border-white/10 bg-black/50 p-4 sm:grid-cols-[1fr_1fr_1fr_auto]">
               <div>
                 <label className={labelCls}>Nom</label>
                 <input className={inputCls} value={s.name} placeholder="Ex : TypeScript" onChange={(e) => updateSkill(s.id, { name: e.target.value })} />
@@ -250,7 +250,7 @@ export default function AdminClient({
               set({
                 projects: [
                   ...content.projects,
-                  { id: uid("projet"), title: "", description: "", technologies: [], link: "", featured: false },
+                  { id: uid("projet"), title: "", description: "", technologies: [], link: "", image: "", featured: false },
                 ],
               })
             }
@@ -260,7 +260,7 @@ export default function AdminClient({
         </div>
         <div className="mt-5 space-y-4">
           {content.projects.map((p) => (
-            <div key={p.id} className="space-y-4 rounded-2xl border border-blue-400/10 bg-navy-950/50 p-4">
+            <div key={p.id} className="space-y-4 rounded-2xl border border-white/10 bg-black/50 p-4">
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <label className={labelCls}>Titre</label>
@@ -269,6 +269,7 @@ export default function AdminClient({
                 <div>
                   <label className={labelCls}>Lien (https://…)</label>
                   <input className={inputCls} value={p.link} placeholder="https://…" onChange={(e) => updateProject(p.id, { link: e.target.value })} />
+                  <input className={inputCls} value={p.image} placeholder="Image de couverture : /projet-….jpg ou https://…" onChange={(e) => updateProject(p.id, { image: e.target.value })} />
                 </div>
               </div>
               <div>
@@ -289,10 +290,10 @@ export default function AdminClient({
                 />
               </div>
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <label className="flex cursor-pointer items-center gap-2 text-sm text-blue-100/85">
+                <label className="flex cursor-pointer items-center gap-2 text-sm text-white/85">
                   <input
                     type="checkbox"
-                    className="h-4 w-4 accent-sky-500"
+                    className="h-4 w-4 accent-red-600"
                     checked={p.featured}
                     onChange={(e) => updateProject(p.id, { featured: e.target.checked })}
                   />
