@@ -5,9 +5,9 @@ import Image from "next/image";
 import { LazyMotion, domAnimation, useReducedMotion } from "motion/react";
 import type { Content } from "@/lib/types";
 import {
-  Constellation, ContactForm, CustomCursor, DraggableProjects, Journey,
+  Constellation, ContactForm, CustomCursor, Journey,
   KineticWord, Magnetic, Preloader, Scramble, SignalBackground,
-  SkillsTree, SocialIcons, TechCubes, Terminal, Typewriter,
+  ProjectCubes, SkillsTree, SocialIcons, TechCubes, Terminal, Typewriter,
 } from "@/components/Interactive";
 
 
@@ -58,7 +58,6 @@ export default function PortfolioClient({ content }: { content: Content }) {
     };
   }, [reduce]);
 
-  const categories = [...new Set(content.skills.map((s) => s.category))];
   const stats = [
     { value: content.projects.length, label: "Projets" },
     { value: content.skills.length, label: "Compétences" },
@@ -211,14 +210,14 @@ export default function PortfolioClient({ content }: { content: Content }) {
         </div>
       </div>
 
-      {/* Projets déplaçables */}
+      {/* Projets en cubes 3D */}
       <section
         id="projets"
         className="relative border-t border-white/10 bg-coal"
       >
         <div className="relative mx-auto max-w-7xl px-5 py-20 sm:px-8">
           <BigTitle line1="Work that" line2="ships." />
-          <DraggableProjects projects={content.projects} />
+          <ProjectCubes projects={content.projects} />
         </div>
       </section>
 
@@ -235,44 +234,22 @@ export default function PortfolioClient({ content }: { content: Content }) {
               compétences
             </span>
           </p>
-          <div className="mt-12 grid gap-14 lg:grid-cols-[0.9fr_1.1fr]">
-            <div>
-              <div className="border-l-2 border-blood pl-5">
-                <h3 className="font-display text-2xl tracking-wide uppercase">Formation</h3>
-                <p className="mt-3 text-lg font-bold">{content.formation}</p>
-                <p className="mt-2 text-white/65">{content.location}</p>
-              </div>
-              <div className="mt-10">
-                <h3 className="font-display text-2xl tracking-wide uppercase">Langues</h3>
-                <ul className="mt-4 space-y-2 text-white/75">
-                  {content.languages.map((l) => (
-                    <li key={l.id} className="flex justify-between border-b border-white/10 pb-2">
-                      <span className="font-semibold text-white">{l.name}</span>
-                      <span>{l.level}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+          <div className="mt-12 grid gap-10 sm:grid-cols-2">
+            <div className="border-l-2 border-blood pl-5">
+              <h3 className="font-display text-2xl tracking-wide uppercase">Formation</h3>
+              <p className="mt-3 text-lg font-bold">{content.formation}</p>
+              <p className="mt-2 text-white/65">{content.location}</p>
             </div>
-            <div className="space-y-7">
-              {categories.map((cat) => (
-                <div key={cat}>
-                  <h3 className="text-sm font-extrabold tracking-widest text-blood uppercase">{cat}</h3>
-                  <ul className="mt-3 flex flex-wrap gap-2">
-                    {content.skills
-                      .filter((s) => s.category === cat)
-                      .map((s) => (
-                        <li
-                          key={s.id}
-                          title={s.level}
-                          className="rounded-lg border border-white/15 bg-smoke px-4 py-2 text-sm font-semibold transition hover:border-blood hover:text-red-200"
-                        >
-                          {s.name}
-                        </li>
-                      ))}
-                  </ul>
-                </div>
-              ))}
+            <div>
+              <h3 className="font-display text-2xl tracking-wide uppercase">Langues</h3>
+              <ul className="mt-4 space-y-2 text-white/75">
+                {content.languages.map((l) => (
+                  <li key={l.id} className="flex justify-between border-b border-white/10 pb-2">
+                    <span className="font-semibold text-white">{l.name}</span>
+                    <span>{l.level}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
           <SkillsTree skills={content.skills} />

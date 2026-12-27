@@ -391,251 +391,335 @@ function TechDetail({ skill, onClose }: { skill: Skill; onClose: () => void }) {
   );
 }
 
-/* ---------- 3 + 7. Cartes projets déplaçables + mini-navigateur ---------- */
+/* ---------- 3. Projets en cubes 3D (4 faces) ---------- */
 
-export function DraggableProjects({ projects }: { projects: Project[] }) {
-  const [offsets, setOffsets] = useState<Record<string, { x: number; y: number }>>({});
-  const [tilt, setTilt] = useState<Record<string, string>>({});
-  const [open, setOpen] = useState<Project | null>(null);
-  const drag = useRef<{ id: string; sx: number; sy: number; ox: number; oy: number; moved: boolean } | null>(null);
-  const reduced = useReducedMotion();
+const CUBE_FACES = ["Photo", "Description", "Outils", "Ouvrir"];
 
-  const down = (e: RPointerEvent, p: Project) => {
-    const o = offsets[p.id] ?? { x: 0, y: 0 };
-    drag.current = { id: p.id, sx: e.clientX, sy: e.clientY, ox: o.x, oy: o.y, moved: false };
-    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-  };
-  const move = (e: RPointerEvent, p: Project) => {
-    const dr = drag.current;
-    if (dr && dr.id === p.id) {
-      const dx = e.clientX - dr.sx, dy = e.clientY - dr.sy;
-      if (Math.abs(dx) + Math.abs(dy) > 6) dr.moved = true;
-      if (dr.moved)
-        setOffsets((s) => ({ ...s, [p.id]: { x: dr.ox + dx, y: dr.oy + dy } }));
-      return;
-    }
-    if (reduced || e.pointerType !== "mouse") return;
-    const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
-    const rx = ((e.clientY - r.top) / r.height - 0.5) * -8;
-    const ry = ((e.clientX - r.left) / r.width - 0.5) * 10;
-    setTilt((s) => ({ ...s, [p.id]: `perspective(800px) rotateX(${rx}deg) rotateY(${ry}deg) scale(1.03)` }));
-  };
-  const up = (p: Project) => {
-    if (drag.current && !drag.current.moved) setOpen(p);
+function ProjectCube({ project, index }: { project: Project; index: number }) {
+  const [turn, setTurn] = useState(0);
+  const [dragDeg, setDragDeg] = useState(0);
+  const drag = useRef<{ x: number; moved: boolean } | null>(null);
+  const movedRef = useRef(false);
+  const face = ((turn % 4) + 4) % 4;
+
+  const endDrag = () => {
+    if (!drag.current) return;
+    if (dragDeg <= -42) setTurn((t) => t + 1);
+    else if (dragDeg >= 42) setTurn((t) => t - 1);
+    movedRef.current = drag.current.moved;
     drag.current = null;
+    setDragDeg(0);
   };
 
-  return (
-    <>
-      <p className="mt-4 text-sm text-white/50">
-        Glisse les cartes pour les déplacer, clique pour ouvrir le projet.
-        <button
-          onClick={() => setOffsets({})}
-          className="ml-3 font-bold text-blood transition hover:text-white"
-        >
-          Réinitialiser
-        </button>
-      </p>
-      <div className="mt-8 grid gap-8 md:grid-cols-3">
-        {projects.map((p, i) => {
-          const o = offsets[p.id] ?? { x: 0, y: 0 };
-          return (
-            <article
-              key={p.id}
-              role="button"
-              tabIndex={0}
-              aria-label={`Ouvrir ${p.title}`}
-              onPointerDown={(e) => down(e, p)}
-              onPointerMove={(e) => move(e, p)}
-              onPointerUp={() => up(p)}
-              onPointerLeave={() => setTilt((s) => ({ ...s, [p.id]: "" }))}
-              onKeyDown={(e) => { if (e.key === "Enter") setOpen(p); }}
-              className="group cursor-grab touch-pan-y overflow-hidden rounded-2xl border border-white/10 bg-ink select-none transition-shadow duration-300 hover:border-blood/60 hover:shadow-[0_18px_50px_rgba(225,6,0,0.25)] active:cursor-grabbing"
-              style={{
-                transform: `translate(${o.x}px,${o.y}px) ${tilt[p.id] ?? ""}`,
-                zIndex: o.x || o.y ? 5 : 1,
-                position: "relative",
-              }}
-            >
-              {p.image ? (
-                <div className="overflow-hidden">
-                  <Image
-                    src={p.image} alt={p.title} width={960} height={600} loading="lazy"
-                    sizes="(max-width: 768px) 100vw, 33vw"
-                    unoptimized={p.image.endsWith(".svg")}
-                    draggable={false}
-                    className="aspect-[16/10] w-full object-cover transition duration-500 group-hover:scale-105"
-                  />
-                </div>
-              ) : null}
-              <div className="p-6">
-                <p className="font-display text-3xl text-blood">{String(i + 1).padStart(2, "0")}</p>
-                <h3 className="font-display mt-2 text-2xl tracking-wide uppercase">{p.title}</h3>
-                <p className="mt-3 text-sm leading-relaxed text-white/70">{p.description}</p>
-                <ul className="mt-4 flex flex-wrap gap-2">
-                  {p.technologies.map((t) => (
-                    <li key={t} className="rounded-full border border-blood/50 px-3 py-1 text-xs font-bold text-red-200">{t}</li>
-                  ))}
-                </ul>
-                <span className="mt-5 inline-block font-bold text-blood">Ouvrir le projet →</span>
-              </div>
-            </article>
-          );
-        })}
-      </div>
-      {open ? <BrowserPreview project={open} onClose={() => setOpen(null)} /> : null}
-    </>
-  );
-}
+  const faceCls =
+    "absolute inset-0 overflow-hidden rounded-2xl border border-white/15 bg-ink [backface-visibility:hidden]";
+  const faceStyle = (deg: number) => ({
+    transform: `rotateY(${deg}deg) translateZ(var(--half))`,
+  });
 
-function BrowserPreview({ project, onClose }: { project: Project; onClose: () => void }) {
-  useEffect(() => {
-    const fn = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
-    addEventListener("keydown", fn);
-    document.documentElement.style.overflow = "hidden";
-    return () => {
-      removeEventListener("keydown", fn);
-      document.documentElement.style.overflow = "";
-    };
-  }, [onClose]);
-  const isGithub = project.link.includes("github.com");
   return (
-    <div
-      className="fixed inset-0 z-[85] flex items-center justify-center bg-black/80 p-4"
-      onClick={onClose}
-      role="dialog" aria-modal="true" aria-label={project.title}
-    >
+    <div className="flex flex-col items-center">
       <div
-        className="browser-window w-full max-w-3xl overflow-hidden rounded-2xl border border-white/15 bg-coal shadow-2xl"
-        onClick={(e) => e.stopPropagation()}
+        className="relative aspect-square w-[min(320px,80vw)] cursor-grab touch-pan-y select-none active:cursor-grabbing"
+        style={{ perspective: "1100px" }}
+        role="group"
+        aria-label={`Cube du projet ${project.title}, face ${CUBE_FACES[face]}`}
+        onPointerDown={(e) => { drag.current = { x: e.clientX, moved: false }; movedRef.current = false; }}
+        onPointerMove={(e) => {
+          if (!drag.current) return;
+          const dx = e.clientX - drag.current.x;
+          if (Math.abs(dx) > 6) drag.current.moved = true;
+          setDragDeg(Math.max(-95, Math.min(95, dx * 0.55)));
+        }}
+        onPointerUp={endDrag}
+        onPointerLeave={endDrag}
+        onClickCapture={(e) => {
+          if (movedRef.current) { e.preventDefault(); e.stopPropagation(); movedRef.current = false; }
+        }}
       >
-        <div className="flex items-center gap-3 border-b border-white/10 bg-smoke px-4 py-3">
-          <span className="flex gap-1.5" aria-hidden>
-            <i className="h-3 w-3 rounded-full bg-blood" />
-            <i className="h-3 w-3 rounded-full bg-yellow-500" />
-            <i className="h-3 w-3 rounded-full bg-green-500" />
-          </span>
-          <span className="min-w-0 flex-1 truncate rounded-md bg-ink px-3 py-1 text-xs text-white/60">
-            🔒 {project.link.replace("https://", "")}
-          </span>
-          <button onClick={onClose} aria-label="Fermer" className="text-white/60 transition hover:text-white">✕</button>
-        </div>
-        {project.image ? (
-          <Image
-            src={project.image} alt={project.title} width={1200} height={700}
-            sizes="(max-width: 768px) 100vw, 768px"
-            unoptimized={project.image.endsWith(".svg")}
-            className="aspect-[16/9] w-full object-cover"
-          />
-        ) : null}
-        <div className="p-6">
-          <h3 className="font-display text-3xl tracking-wide uppercase">{project.title}</h3>
-          <p className="mt-2 text-sm leading-relaxed text-white/75">{project.description}</p>
-          <ul className="mt-4 flex flex-wrap gap-2">
-            {project.technologies.map((t) => (
-              <li key={t} className="rounded-full border border-blood/50 px-3 py-1 text-xs font-bold text-red-200">{t}</li>
-            ))}
-          </ul>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <a href={project.link} target="_blank" rel="noreferrer"
-               className="rounded-full bg-blood px-6 py-3 font-bold transition hover:bg-blood-dark">
-              {isGithub ? "Voir sur GitHub" : "Live Demo →"}
-            </a>
-            {!isGithub ? (
-              <a href="https://github.com/hamadin-el-mostapha" target="_blank" rel="noreferrer"
-                 className="rounded-full border border-white/25 px-6 py-3 font-bold transition hover:border-blood hover:text-blood">
-                GitHub
-              </a>
-            ) : null}
+        <div
+          className="project-cube absolute inset-0"
+          style={{
+            transformStyle: "preserve-3d",
+            transform: `rotateX(-8deg) rotateY(${-turn * 90 + dragDeg}deg)`,
+            transition: drag.current ? "none" : undefined,
+            ["--half" as string]: "calc(min(320px, 80vw) / 2)",
+          }}
+        >
+          {/* Face 1 : photo + nom */}
+          <div className={faceCls} style={faceStyle(0)}>
+            {project.image ? (
+              <Image
+                src={project.image} alt={project.title} width={640} height={420} loading="lazy"
+                sizes="320px" unoptimized={project.image.endsWith(".svg")} draggable={false}
+                className="h-[68%] w-full object-cover"
+              />
+            ) : (
+              <div className="h-[68%] w-full bg-smoke" aria-hidden />
+            )}
+            <div className="flex h-[32%] flex-col justify-center px-5">
+              <p className="font-display text-xl text-blood">{String(index + 1).padStart(2, "0")}</p>
+              <h3 className="font-display text-2xl tracking-wide uppercase">{project.title}</h3>
+            </div>
           </div>
+
+          {/* Face 2 : description */}
+          <div className={`${faceCls} p-6`} style={faceStyle(90)}>
+            <p className="text-xs font-extrabold tracking-widest text-blood uppercase">Description</p>
+            <h3 className="font-display mt-2 text-2xl tracking-wide uppercase">{project.title}</h3>
+            <p className="mt-4 overflow-y-auto text-sm leading-relaxed text-white/75">{project.description}</p>
+          </div>
+
+          {/* Face 3 : outils utilisés */}
+          <div className={`${faceCls} p-6`} style={faceStyle(180)}>
+            <p className="text-xs font-extrabold tracking-widest text-blood uppercase">Outils utilisés</p>
+            <h3 className="font-display mt-2 text-2xl tracking-wide uppercase">{project.title}</h3>
+            <ul className="mt-5 flex flex-wrap gap-2">
+              {project.technologies.map((t) => (
+                <li key={t} className="flex items-center gap-2 rounded-full border border-blood/50 px-3 py-1.5 text-xs font-bold text-red-200">
+                  <TechBadge name={t} size={22} />
+                  {t}
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Face 4 : ouvrir le projet */}
+          <div className={`${faceCls} flex flex-col items-center justify-center p-6 text-center`} style={faceStyle(270)}>
+            <p className="font-display text-3xl text-blood">{String(index + 1).padStart(2, "0")}</p>
+            <h3 className="font-display mt-2 text-3xl tracking-wide uppercase">{project.title}</h3>
+            <a
+              href={project.link} target="_blank" rel="noreferrer"
+              className="mt-7 rounded-full bg-blood px-7 py-3.5 font-bold transition hover:bg-blood-dark"
+            >
+              Ouvrir le projet →
+            </a>
+            <p className="mt-4 max-w-full truncate text-xs text-white/45">
+              {project.link.replace("https://", "")}
+            </p>
+          </div>
+
+          {/* Dessus / dessous décoratifs pour fermer le cube */}
+          <div aria-hidden className="absolute inset-0 rounded-2xl border border-blood/40 bg-[#1a0505] [backface-visibility:hidden]"
+               style={{ transform: "rotateX(90deg) translateZ(var(--half))" }} />
+          <div aria-hidden className="absolute inset-0 rounded-2xl border border-white/10 bg-coal [backface-visibility:hidden]"
+               style={{ transform: "rotateX(-90deg) translateZ(var(--half))" }} />
         </div>
       </div>
+      <div aria-hidden className="mt-5 h-4 w-3/5 rounded-[50%] bg-black/70" />
+
+      {/* Contrôles : flèches + faces */}
+      <div className="mt-3 flex items-center gap-3">
+        <button
+          onClick={() => setTurn((t) => t - 1)}
+          aria-label={`Face précédente de ${project.title}`}
+          className="flex h-10 w-10 items-center justify-center rounded-full border border-white/25 font-bold transition hover:border-blood hover:text-blood"
+        >
+          ←
+        </button>
+        <div className="flex items-center gap-2">
+          {CUBE_FACES.map((label, i) => (
+            <button
+              key={label}
+              onClick={() => setTurn((t) => t + ((i - face + 6) % 4) - (((i - face + 6) % 4) > 2 ? 4 : 0))}
+              aria-label={`Voir la face ${label} de ${project.title}`}
+              aria-current={face === i}
+              title={label}
+              className={`h-2.5 rounded-full transition-all ${face === i ? "w-7 bg-blood" : "w-2.5 bg-white/30 hover:bg-white/60"}`}
+            />
+          ))}
+        </div>
+        <button
+          onClick={() => setTurn((t) => t + 1)}
+          aria-label={`Face suivante de ${project.title}`}
+          className="flex h-10 w-10 items-center justify-center rounded-full border border-white/25 font-bold transition hover:border-blood hover:text-blood"
+        >
+          →
+        </button>
+      </div>
+      <p className="mt-2 text-xs font-bold tracking-widest text-white/50 uppercase">
+        {face + 1}/4 · {CUBE_FACES[face]}
+      </p>
     </div>
   );
 }
 
-/* ---------- 4. Arbre de compétences ---------- */
+export function ProjectCubes({ projects }: { projects: Project[] }) {
+  return (
+    <>
+      <p className="mt-4 text-sm text-white/50">
+        Chaque projet est un cube : glisse-le ou utilise les flèches pour tourner ses 4 faces —
+        photo, description, outils, puis le bouton pour l&apos;ouvrir.
+      </p>
+      <div className="mt-12 grid gap-14 md:grid-cols-3 md:gap-8">
+        {projects.map((p, i) => (
+          <ProjectCube key={p.id} project={p} index={i} />
+        ))}
+      </div>
+    </>
+  );
+}
 
-const BRANCHES: { name: string; icon: string; skills: string[] }[] = [
-  { name: "Frontend Development", icon: "◈", skills: ["HTML5", "CSS3", "JavaScript", "React"] },
-  { name: "Backend Development", icon: "⬢", skills: ["PHP", "Node.js", "Python"] },
-  { name: "Database", icon: "◉", skills: ["MySQL"] },
-  { name: "Tools & Technologies", icon: "⚙", skills: ["Git", "GitHub"] },
-  { name: "Bureautique", icon: "▦", skills: ["Microsoft Word", "Microsoft Excel", "Microsoft PowerPoint"] },
+/* ---------- 4. Arbre de compétences (vrai arbre dessiné) ---------- */
+
+const BRANCHES: { name: string; icon: string; x: number; y: number; skills: string[] }[] = [
+  { name: "Bureautique", icon: "▦", x: 50, y: 13, skills: ["Microsoft Word", "Microsoft Excel", "Microsoft PowerPoint"] },
+  { name: "Frontend Development", icon: "◈", x: 17, y: 29, skills: ["HTML5", "CSS3", "JavaScript", "React"] },
+  { name: "Backend Development", icon: "⬢", x: 83, y: 29, skills: ["PHP", "Node.js", "Python"] },
+  { name: "Database", icon: "◉", x: 23, y: 52, skills: ["MySQL"] },
+  { name: "Tools & Technologies", icon: "⚙", x: 77, y: 52, skills: ["Git", "GitHub"] },
 ];
 
+/* Feuillage de la canopée : positions déterministes (spirale dorée) */
+const CANOPY = Array.from({ length: 96 }, (_, i) => {
+  const a = i * 2.399963;
+  const r = Math.sqrt((i + 0.5) / 96);
+  return {
+    x: 500 + Math.cos(a) * r * 445,
+    y: 232 + Math.sin(a) * r * 192,
+    rx: 36 + ((i * 37) % 30),
+    ry: 19 + ((i * 53) % 17),
+    rot: (i * 47) % 180,
+    fill: ["#174d27", "#1e6334", "#2a7a40", "#35934d"][i % 4],
+    o: 0.5 + ((i * 29) % 45) / 100,
+  };
+});
+const FRUITS = Array.from({ length: 26 }, (_, i) => {
+  const a = i * 2.399963 + 0.7;
+  const r = 0.35 + ((i * 41) % 60) / 100;
+  return { x: 500 + Math.cos(a) * r * 430, y: 232 + Math.sin(a) * r * 185, r: 5 + ((i * 13) % 4) };
+});
+
+/* Décalages des feuilles-compétences autour de leur branche */
+function leafOffsets(count: number): [number, number][] {
+  if (count >= 4) return [[-14, -10], [14, -10], [-15, 9], [15, 9]];
+  if (count === 3) return [[-15, -8], [15, -8], [0, 12]];
+  if (count === 2) return [[-13, 8], [13, 8]];
+  return [[0, 12]];
+}
+const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+
 export function SkillsTree({ skills }: { skills: Skill[] }) {
-  const [openBranch, setOpenBranch] = useState<string | null>("Frontend Development");
+  const [openBranches, setOpenBranches] = useState<string[]>(BRANCHES.map((b) => b.name));
   const [selected, setSelected] = useState<Skill | null>(null);
   const byName = new Map(skills.map((s) => [s.name, s]));
+  const toggle = (name: string) =>
+    setOpenBranches((o) => (o.includes(name) ? o.filter((n) => n !== name) : [...o, name]));
+
   return (
     <div className="mt-14">
       <h3 className="font-display text-3xl tracking-wide uppercase">
         Arbre des <span className="text-blood">compétences</span>
       </h3>
-      <div className="mt-8 grid gap-8 lg:grid-cols-[1.2fr_0.8fr]">
-        <div className="relative pl-6">
-          <span aria-hidden className="absolute top-2 bottom-2 left-[7px] w-0.5 bg-gradient-to-b from-blood via-white/20 to-transparent" />
-          {BRANCHES.map((b) => {
-            const open = openBranch === b.name;
-            const items = b.skills.map((n) => byName.get(n)).filter(Boolean) as Skill[];
-            if (!items.length) return null;
-            return (
-              <div key={b.name} className="relative mb-5">
-                <span aria-hidden className="absolute top-3 -left-6 h-4 w-4 rounded-full border-2 border-blood bg-ink" />
-                <button
-                  onClick={() => setOpenBranch(open ? null : b.name)}
-                  aria-expanded={open}
-                  className="flex w-full items-center justify-between rounded-xl border border-white/12 bg-smoke px-5 py-3 text-left font-bold transition hover:border-blood/60"
-                >
-                  <span><span className="mr-2 text-blood" aria-hidden>{b.icon}</span>{b.name}</span>
-                  <span aria-hidden className="text-blood transition-transform duration-300" style={{ transform: open ? "rotate(90deg)" : "none" }}>▸</span>
-                </button>
-                <div
-                  className="grid transition-all duration-500 ease-out"
-                  style={{ gridTemplateRows: open ? "1fr" : "0fr", opacity: open ? 1 : 0 }}
-                >
-                  <div className="overflow-hidden">
-                    <ul className="relative mt-3 ml-4 space-y-2 border-l border-dashed border-white/20 pl-6">
-                      {items.map((s, i) => (
-                        <li
-                          key={s.id}
-                          className="relative transition-all duration-400"
-                          style={{
-                            opacity: open ? 1 : 0,
-                            transform: open ? "none" : "translateX(-14px)",
-                            transitionDelay: `${i * 80}ms`,
-                          }}
-                        >
-                          <span aria-hidden className="absolute top-1/2 -left-6 h-px w-5 bg-blood/60" />
-                          <button
-                            onClick={() => setSelected(s)}
-                            className={`flex items-center gap-3 rounded-lg border px-3 py-2 text-sm font-semibold transition hover:border-blood hover:text-red-200 ${
-                              selected?.id === s.id ? "border-blood bg-blood/10" : "border-white/12 bg-coal"
-                            }`}
-                          >
-                            <TechBadge name={s.name} size={30} />
-                            {s.name}
-                            <span className="text-xs text-white/45">{s.level}</span>
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-        <div>
-          {selected ? (
-            <TechDetail skill={selected} onClose={() => setSelected(null)} />
-          ) : (
-            <p className="rounded-2xl border border-dashed border-white/15 p-5 text-sm text-white/55">
-              Clique sur une branche pour l&apos;ouvrir, puis sur une technologie pour voir son détail.
-            </p>
-          )}
-        </div>
+      <p className="mt-2 text-sm text-white/50">
+        Clique sur une branche pour ouvrir ou fermer ses feuilles, puis sur une feuille pour le détail.
+      </p>
+
+      <div className="relative mt-6 aspect-[4/5] overflow-hidden rounded-3xl border border-white/10 bg-[#07130b] sm:aspect-[1000/680]">
+        {/* Dessin de l'arbre : canopée, tronc, branches, racines, sol */}
+        <svg viewBox="0 0 1000 680" preserveAspectRatio="none" className="absolute inset-0 h-full w-full" aria-hidden>
+          <ellipse cx="500" cy="648" rx="430" ry="34" fill="#0d2b16" />
+          <ellipse cx="500" cy="640" rx="300" ry="24" fill="#123a1e" />
+          {CANOPY.map((l, i) => (
+            <ellipse key={i} cx={l.x} cy={l.y} rx={l.rx} ry={l.ry} fill={l.fill} opacity={l.o}
+                     transform={`rotate(${l.rot} ${l.x} ${l.y})`} />
+          ))}
+          {/* Branches maîtresses vers chaque branche de compétences */}
+          <g fill="none" stroke="#4a2c17" strokeLinecap="round">
+            <path d="M500 420 C 500 320, 500 210, 500 96" strokeWidth="17" />
+            <path d="M498 400 C 400 340, 270 280, 176 204" strokeWidth="15" />
+            <path d="M502 400 C 600 340, 730 280, 824 204" strokeWidth="15" />
+            <path d="M496 440 C 420 420, 320 390, 238 358" strokeWidth="12" />
+            <path d="M504 440 C 580 420, 680 390, 762 358" strokeWidth="12" />
+            {/* Rameaux secondaires */}
+            <path d="M330 300 C 290 260, 250 235, 205 218" strokeWidth="7" />
+            <path d="M670 300 C 710 260, 750 235, 795 218" strokeWidth="7" />
+            <path d="M500 250 C 450 215, 410 195, 365 182" strokeWidth="7" />
+            <path d="M500 250 C 550 215, 590 195, 635 182" strokeWidth="7" />
+          </g>
+          {/* Tronc */}
+          <path d="M468 648 C 478 560, 484 480, 490 405 L 510 405 C 516 480, 522 560, 532 648 C 512 658, 488 658, 468 648 Z" fill="#5b3520" />
+          <path d="M492 640 C 496 560, 499 485, 501 420" stroke="#3d2212" strokeWidth="6" fill="none" strokeLinecap="round" />
+          <path d="M514 640 C 510 560, 507 490, 505 430" stroke="#74452a" strokeWidth="5" fill="none" strokeLinecap="round" />
+          {/* Racines */}
+          <g fill="none" stroke="#4a2c17" strokeLinecap="round">
+            <path d="M478 644 C 440 652, 405 656, 368 654" strokeWidth="10" />
+            <path d="M522 644 C 560 652, 595 656, 632 654" strokeWidth="10" />
+            <path d="M486 650 C 462 660, 440 664, 415 664" strokeWidth="7" />
+            <path d="M514 650 C 538 660, 560 664, 585 664" strokeWidth="7" />
+          </g>
+          {/* Fruits rouges */}
+          {FRUITS.map((f, i) => (
+            <circle key={i} cx={f.x} cy={f.y} r={f.r} fill="#e10600" opacity="0.85" />
+          ))}
+        </svg>
+
+        {/* Branches cliquables + feuilles-compétences */}
+        {BRANCHES.map((b) => {
+          const items = b.skills.map((n) => byName.get(n)).filter(Boolean) as Skill[];
+          if (!items.length) return null;
+          const open = openBranches.includes(b.name);
+          const offsets = leafOffsets(items.length);
+          return (
+            <div key={b.name}>
+              {items.map((s, i) => {
+                const [dx, dy] = offsets[i] ?? [0, 12];
+                const lx = clamp(b.x + dx, 15, 85);
+                const ly = clamp(b.y + dy, 6, 86);
+                return (
+                  <button
+                    key={s.id}
+                    onClick={() => setSelected(s)}
+                    aria-label={`${s.name} — ${s.level}`}
+                    tabIndex={open ? 0 : -1}
+                    className="absolute z-20 -translate-x-1/2 -translate-y-1/2 transition-all duration-500"
+                    style={{
+                      left: open ? `${lx}%` : `${b.x}%`,
+                      top: open ? `${ly}%` : `${b.y}%`,
+                      opacity: open ? 1 : 0,
+                      scale: open ? "1" : "0.4",
+                      pointerEvents: open ? "auto" : "none",
+                      transitionDelay: open ? `${i * 90}ms` : "0ms",
+                    }}
+                  >
+                    <span
+                      className={`tree-sway flex items-center gap-1.5 rounded-[999px_6px_999px_6px] border px-2.5 py-1.5 text-[10px] font-bold whitespace-nowrap shadow-lg transition-colors sm:px-3.5 sm:text-xs ${
+                        selected?.id === s.id
+                          ? "border-blood bg-blood text-white"
+                          : "border-green-300/40 bg-[#0f3d1e]/95 text-green-50 hover:border-blood hover:bg-[#14532d]"
+                      }`}
+                      style={{ animationDelay: `${i * 0.4}s` }}
+                    >
+                      <TechBadge name={s.name} size={20} />
+                      {s.name.replace("Microsoft ", "")}
+                    </span>
+                  </button>
+                );
+              })}
+              <button
+                onClick={() => toggle(b.name)}
+                aria-expanded={open}
+                className="absolute z-30 -translate-x-1/2 -translate-y-1/2 rounded-full border border-amber-200/40 bg-[#2a170b]/95 px-3 py-2 text-[10px] font-extrabold tracking-wide whitespace-nowrap text-amber-50 uppercase shadow-xl transition hover:border-blood sm:px-4 sm:text-xs"
+                style={{ left: `${b.x}%`, top: `${b.y}%` }}
+              >
+                <span className="mr-1.5 text-blood" aria-hidden>{b.icon}</span>
+                {b.name}
+                <span aria-hidden className="ml-1.5 inline-block text-blood transition-transform duration-300"
+                      style={{ transform: open ? "rotate(90deg)" : "none" }}>▸</span>
+              </button>
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="mx-auto mt-6 max-w-xl">
+        {selected ? (
+          <TechDetail skill={selected} onClose={() => setSelected(null)} />
+        ) : (
+          <p className="rounded-2xl border border-dashed border-white/15 p-5 text-center text-sm text-white/55">
+            Clique sur une feuille de l&apos;arbre pour voir le détail de la technologie.
+          </p>
+        )}
       </div>
     </div>
   );
