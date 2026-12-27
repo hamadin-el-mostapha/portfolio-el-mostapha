@@ -1,30 +1,38 @@
 "use client";
 
-import { useEffect, type CSSProperties } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
-import { LazyMotion, domAnimation, m, useReducedMotion } from "motion/react";
+import { LazyMotion, domAnimation, useReducedMotion } from "motion/react";
 import type { Content } from "@/lib/types";
-import CursorAgents from "@/components/CursorAgents";
+import {
+  Constellation, ContactForm, CustomCursor, DraggableProjects, Journey,
+  KineticWord, Magnetic, Preloader, Scramble, SignalBackground,
+  SkillsTree, SocialIcons, TechCubes, Terminal, Typewriter,
+} from "@/components/Interactive";
 
-/** Délai de remplissage élément par élément (voir .agents-on dans globals.css). */
-const d = (i: number) => ({ "--d": i }) as CSSProperties;
 
-function BigTitle({ line1, line2, delay = 0 }: { line1: string; line2: string; delay?: number }) {
+function BigTitle({ line1, line2 }: { line1: string; line2: string }) {
   return (
-    <h2
-      data-type
-      style={d(delay)}
-      className="font-display text-6xl leading-[0.95] uppercase sm:text-8xl"
-    >
-      {line1}
+    <h2 className="font-display text-6xl leading-[0.95] uppercase sm:text-8xl">
+      <Scramble text={line1} />
       <br />
-      <span className="text-blood">{line2}</span>
+      <span className="text-blood"><Scramble text={line2} /></span>
     </h2>
   );
 }
 
 export default function PortfolioClient({ content }: { content: Content }) {
   const reduce = useReducedMotion();
+  const [active, setActive] = useState("accueil");
+  useEffect(() => {
+    const ids = ["accueil", "projets", "competences", "parcours", "contact"];
+    const io = new IntersectionObserver(
+      (es) => es.forEach((e) => { if (e.isIntersecting) setActive(e.target.id); }),
+      { rootMargin: "-40% 0px -55% 0px" },
+    );
+    ids.forEach((id) => { const el = document.getElementById(id); if (el) io.observe(el); });
+    return () => io.disconnect();
+  }, []);
 
   useEffect(() => {
     if (reduce) return;
@@ -60,7 +68,8 @@ export default function PortfolioClient({ content }: { content: Content }) {
 
   return (
     <>
-    <CursorAgents />
+    <Preloader />
+    <CustomCursor />
     <LazyMotion features={domAnimation} strict>
     <main className="bg-ink text-white overflow-x-clip">
       {/* Nav */}
@@ -70,9 +79,25 @@ export default function PortfolioClient({ content }: { content: Content }) {
             Hamadin<span className="text-blood">.</span>
           </a>
           <nav className="hidden gap-7 text-sm font-semibold tracking-wide uppercase md:flex">
-            <a className="transition hover:text-blood" href="#projets">Projets</a>
-            <a className="transition hover:text-blood" href="#competences">Compétences</a>
-            <a className="transition hover:text-blood" href="#contact">Contact</a>
+            {[
+              ["projets", "Projets"],
+              ["competences", "Compétences"],
+              ["parcours", "Parcours"],
+              ["contact", "Contact"],
+            ].map(([id, label]) => (
+              <a
+                key={id}
+                href={`#${id}`}
+                className={`relative pb-1 transition hover:text-blood ${active === id ? "text-blood" : ""}`}
+              >
+                {label}
+                <span
+                  aria-hidden
+                  className="absolute inset-x-0 -bottom-0.5 h-0.5 origin-left bg-blood transition-transform duration-300"
+                  style={{ transform: active === id ? "scaleX(1)" : "scaleX(0)" }}
+                />
+              </a>
+            ))}
           </nav>
           <div className="flex items-center gap-3">
             <a
@@ -89,52 +114,57 @@ export default function PortfolioClient({ content }: { content: Content }) {
         </div>
       </header>
 
-      {/* Hero — construit par le groupe Dev/Design/Code dès l'arrivée */}
+      {/* Hero */}
       <section
         id="accueil"
-        data-build-section
-        data-group="0"
-        data-div={'<div class="hero">'}
-        className="build-section relative min-h-screen overflow-hidden pt-24"
+        className="relative min-h-screen overflow-hidden pt-24"
       >
         <div aria-hidden className="pointer-events-none absolute top-0 left-1/2 h-[42rem] w-[42rem] -translate-x-1/2" style={{ background: "radial-gradient(circle, rgba(225,6,0,0.22) 0%, transparent 65%)" }} />
         <h1
           aria-hidden
-          data-type="letters"
-          style={d(0)}
-          className="font-display pointer-events-none absolute inset-x-0 top-20 text-center text-[19vw] leading-none tracking-tight text-blood select-none lg:text-[15.5rem]"
+          className="font-display absolute inset-x-0 top-20 text-center text-[19vw] leading-none tracking-tight text-blood select-none lg:text-[15.5rem]"
         >
-          PORTFOLIO
+          <KineticWord word="PORTFOLIO" />
         </h1>
 
         <div className="relative mx-auto grid max-w-7xl items-end gap-10 px-5 pt-[34vw] pb-16 sm:px-8 lg:grid-cols-[1.1fr_0.9fr] lg:pt-72">
           <div className="relative z-20">
-            <p data-type className="font-script text-5xl text-white/90">
+            <p className="font-script text-5xl text-white/90">
               Hello, I&apos;m
             </p>
             <p
-              data-type
               className="font-display mt-1 text-6xl leading-[0.95] uppercase sm:text-7xl xl:text-8xl"
             >
-              Hamadin
+              <Scramble text="Hamadin" />
               <br />
-              El Mostapha
+              <Scramble text="El Mostapha" />
             </p>
-            <p data-type className="mt-4 text-xl font-extrabold tracking-wide text-blood uppercase">
-              {content.headline}
+            <p className="mt-4 text-xl font-extrabold tracking-wide text-blood uppercase">
+              <Typewriter
+                lines={[
+                  content.headline,
+                  "Full Stack Developer",
+                  "Web Developer",
+                  "Creative Developer",
+                ]}
+              />
             </p>
-            <p data-type className="mt-4 max-w-xl text-white/70">
+            <p className="mt-4 max-w-xl text-white/70">
               {content.intro}
             </p>
-            <div data-build-item style={d(5)} className="mt-7 flex flex-wrap gap-3">
-              <a href="#projets" className="rounded-full bg-blood px-6 py-3 font-bold transition hover:-translate-y-0.5 hover:bg-blood-dark">
-                Voir mes projets
-              </a>
-              <a href="#contact" className="rounded-full border border-white/30 px-6 py-3 font-bold transition hover:border-blood hover:text-blood">
-                Me contacter
-              </a>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <Magnetic>
+                <a href="#projets" className="inline-block rounded-full bg-blood px-6 py-3 font-bold transition hover:bg-blood-dark">
+                  Voir mes projets
+                </a>
+              </Magnetic>
+              <Magnetic>
+                <a href="#contact" className="inline-block rounded-full border border-white/30 px-6 py-3 font-bold transition hover:border-blood hover:text-blood">
+                  Me contacter
+                </a>
+              </Magnetic>
             </div>
-            <dl data-build-item style={d(6)} className="mt-10 flex gap-10">
+            <dl className="mt-10 flex gap-10">
               {stats.map((s) => (
                 <div key={s.label}>
                   <dt className="sr-only">{s.label}</dt>
@@ -145,7 +175,7 @@ export default function PortfolioClient({ content }: { content: Content }) {
             </dl>
           </div>
 
-          <div data-build-item style={d(3)} className="relative z-10 mx-auto w-full max-w-md lg:max-w-none">
+          <div className="relative z-10 mx-auto w-full max-w-md lg:max-w-none">
             <div aria-hidden className="absolute inset-x-0 bottom-0 h-4/5" style={{ background: "radial-gradient(ellipse at 50% 80%, rgba(225,6,0,0.32) 0%, transparent 65%)" }} />
             <div className="relative">
               <Image
@@ -159,7 +189,7 @@ export default function PortfolioClient({ content }: { content: Content }) {
               />
               <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-ink to-transparent" />
             </div>
-            <p data-type className="relative mt-2 text-center text-sm font-semibold text-white/60">
+            <p className="relative mt-2 text-center text-sm font-semibold text-white/60">
               {content.slogan} — {content.location}
             </p>
           </div>
@@ -181,71 +211,25 @@ export default function PortfolioClient({ content }: { content: Content }) {
         </div>
       </div>
 
-      {/* Projets — groupe Front/Back/API */}
+      {/* Projets déplaçables */}
       <section
         id="projets"
-        data-build-section
-        data-group="1"
-        data-div={'<div class="projets">'}
-        className="build-section relative border-t border-white/10 bg-coal"
+        className="relative border-t border-white/10 bg-coal"
       >
         <div className="relative mx-auto max-w-7xl px-5 py-20 sm:px-8">
           <BigTitle line1="Work that" line2="ships." />
-          <div className="mt-12 grid gap-8 md:grid-cols-3">
-            {content.projects.map((p, i) => (
-              <m.article
-                key={p.id}
-                whileHover={reduce ? undefined : { y: -8 }}
-                className="group overflow-hidden rounded-2xl border border-white/10 bg-ink"
-              >
-                {p.image ? (
-                  <div data-build-item style={d(1 + i)} className="overflow-hidden">
-                    <Image
-                      src={p.image}
-                      alt={p.title}
-                      width={960}
-                      height={600}
-                      loading="lazy"
-                      sizes="(max-width: 768px) 100vw, 33vw"
-                      unoptimized={p.image.endsWith(".svg")}
-                      className="aspect-[16/10] w-full object-cover transition duration-500 group-hover:scale-105"
-                    />
-                  </div>
-                ) : null}
-                <div className="p-6">
-                  <p data-type className="font-display text-3xl text-blood">{String(i + 1).padStart(2, "0")}</p>
-                  <h3 data-type className="font-display mt-2 text-2xl tracking-wide uppercase">{p.title}</h3>
-                  <p data-type className="mt-3 text-sm leading-relaxed text-white/70">{p.description}</p>
-                  <ul data-build-item style={d(2 + i)} className="mt-4 flex flex-wrap gap-2">
-                    {p.technologies.map((t) => (
-                      <li key={t} className="rounded-full border border-blood/50 px-3 py-1 text-xs font-bold text-red-200">
-                        {t}
-                      </li>
-                    ))}
-                  </ul>
-                  {p.link ? (
-                    <a href={p.link} target="_blank" rel="noreferrer" className="mt-5 inline-block font-bold text-blood transition hover:text-white">
-                      Voir le projet →
-                    </a>
-                  ) : null}
-                </div>
-              </m.article>
-            ))}
-          </div>
+          <DraggableProjects projects={content.projects} />
         </div>
       </section>
 
-      {/* Compétences — groupe React/PHP/MySQL */}
+      {/* Compétences : arbre, cubes, constellation */}
       <section
         id="competences"
-        data-build-section
-        data-group="2"
-        data-div={'<div class="stack">'}
-        className="build-section relative border-t border-white/10"
+        className="relative border-t border-white/10"
       >
         <div className="relative mx-auto max-w-7xl px-5 py-20 sm:px-8">
           <BigTitle line1="Built fast." line2="Shipped real." />
-          <p data-type className="font-display mt-4 text-7xl text-blood">
+          <p className="font-display mt-4 text-7xl text-blood">
             {content.skills.length}
             <span className="ml-3 align-middle font-sans text-sm font-bold tracking-widest text-white/60 uppercase">
               compétences
@@ -254,12 +238,12 @@ export default function PortfolioClient({ content }: { content: Content }) {
           <div className="mt-12 grid gap-14 lg:grid-cols-[0.9fr_1.1fr]">
             <div>
               <div className="border-l-2 border-blood pl-5">
-                <h3 data-type className="font-display text-2xl tracking-wide uppercase">Formation</h3>
-                <p data-type className="mt-3 text-lg font-bold">{content.formation}</p>
-                <p data-type className="mt-2 text-white/65">{content.location}</p>
+                <h3 className="font-display text-2xl tracking-wide uppercase">Formation</h3>
+                <p className="mt-3 text-lg font-bold">{content.formation}</p>
+                <p className="mt-2 text-white/65">{content.location}</p>
               </div>
-              <div data-build-item style={d(3)} className="mt-10">
-                <h3 data-type className="font-display text-2xl tracking-wide uppercase">Langues</h3>
+              <div className="mt-10">
+                <h3 className="font-display text-2xl tracking-wide uppercase">Langues</h3>
                 <ul className="mt-4 space-y-2 text-white/75">
                   {content.languages.map((l) => (
                     <li key={l.id} className="flex justify-between border-b border-white/10 pb-2">
@@ -271,10 +255,10 @@ export default function PortfolioClient({ content }: { content: Content }) {
               </div>
             </div>
             <div className="space-y-7">
-              {categories.map((cat, ci) => (
+              {categories.map((cat) => (
                 <div key={cat}>
-                  <h3 data-type className="text-sm font-extrabold tracking-widest text-blood uppercase">{cat}</h3>
-                  <ul data-build-item style={d(2 + ci)} className="mt-3 flex flex-wrap gap-2">
+                  <h3 className="text-sm font-extrabold tracking-widest text-blood uppercase">{cat}</h3>
+                  <ul className="mt-3 flex flex-wrap gap-2">
                     {content.skills
                       .filter((s) => s.category === cat)
                       .map((s) => (
@@ -291,60 +275,52 @@ export default function PortfolioClient({ content }: { content: Content }) {
               ))}
             </div>
           </div>
+          <SkillsTree skills={content.skills} />
+          <TechCubes skills={content.skills} />
+          <Constellation skills={content.skills} />
         </div>
       </section>
 
-      {/* À propos — groupe UI/UX/Art */}
+      {/* À propos + parcours + terminal */}
       <section
-        data-build-section
-        data-group="3"
-        data-div={'<div class="about">'}
-        className="build-section relative border-t border-white/10 bg-coal"
+        id="parcours"
+        className="relative border-t border-white/10 bg-coal"
       >
         <div className="relative mx-auto max-w-7xl px-5 py-20 sm:px-8">
           <BigTitle line1="Not just code." line2="Code that ships." />
           <p
-            data-type
             className="mt-8 max-w-3xl text-lg leading-relaxed text-white/75"
           >
             {content.about}
           </p>
-          <p data-type className="mt-6 font-display text-2xl tracking-wide uppercase">
+          <p className="mt-6 font-display text-2xl tracking-wide uppercase">
             {content.slogan}
             <span className="text-blood">.</span>
           </p>
+          <Journey content={content} />
+          <Terminal content={content} />
         </div>
       </section>
 
-      {/* Contact — même groupe UI/UX/Art */}
+      {/* Contact signal */}
       <section
         id="contact"
-        data-build-section
-        data-group="3"
-        data-div={'<div class="contact">'}
-        className="build-section relative border-t border-white/10"
+        className="relative overflow-hidden border-t border-white/10"
       >
+        <SignalBackground />
         <div className="relative mx-auto max-w-7xl px-5 py-20 pb-28 sm:px-8">
           <h2
-            data-type
             className="font-display text-6xl leading-[0.95] uppercase sm:text-8xl"
           >
             Let&apos;s work
             <br />
-            <span className="text-blood">together.</span>
+            <span className="text-blood"><KineticWord word="together." /></span>
           </h2>
-          <div data-build-item style={d(1)} className="mt-10 flex flex-wrap gap-3">
-            <a href={content.links.github} target="_blank" rel="noreferrer" className="rounded-full border border-white/25 px-6 py-3 font-bold transition hover:border-blood hover:text-blood">
-              GitHub
-            </a>
-            <a href={content.links.linkedin} target="_blank" rel="noreferrer" className="rounded-full border border-white/25 px-6 py-3 font-bold transition hover:border-blood hover:text-blood">
-              LinkedIn
-            </a>
-            <a href="/CV-Hamadin-El-Mostapha.pdf" download className="rounded-full bg-blood px-6 py-3 font-bold transition hover:-translate-y-0.5 hover:bg-blood-dark">
-              Télécharger mon CV
-            </a>
+          <div className="mt-10">
+            <SocialIcons content={content} />
           </div>
-          <p data-type className="mt-12 text-sm text-white/45">
+          <ContactForm />
+          <p className="mt-12 text-sm text-white/45">
             © {new Date().getFullYear()} {content.name} — {content.location}
           </p>
         </div>
