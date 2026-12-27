@@ -99,10 +99,7 @@ export default function AdminClient({
         <form onSubmit={login} className={`relative w-full max-w-md ${cardCls}`}>
           <p className="font-mono text-xs tracking-widest text-blood uppercase">Espace admin</p>
           <h1 className="mt-2 text-2xl font-bold">Portfolio — Connexion</h1>
-          <p className="mt-2 text-sm text-white/70">
-            Entre le mot de passe défini dans <code className="font-mono text-blood">ADMIN_PASSWORD</code>{" "}
-            (fichier <code className="font-mono text-blood">.env.local</code>).
-          </p>
+          <p className="mt-2 text-sm text-white/70">Accès réservé à l'administrateur.</p>
           <label className={`${labelCls} mt-6`} htmlFor="password">
             Mot de passe
           </label>
