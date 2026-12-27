@@ -22,3 +22,111 @@ body { background: #050505; color: #f5f5f5; font-family: var(--font-sans); }
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ---- Curseurs collaboratifs permanents + construction div par div ----
+   12 curseurs (4 groupes de 3) présents pendant tout le scroll.
+   Chaque section : contour pointillé du div dessiné d'abord, puis
+   remplissage élément par élément quand elle entre dans le viewport.
+   Sans JS (pas de .agents-on) tout reste visible. Transform/opacity
+   uniquement : léger même sur mobile. */
+.agents-layer {
+  position: fixed; inset: 0; z-index: 60;
+  pointer-events: none; overflow: hidden;
+}
+.agent-cursor {
+  position: absolute; left: 0; top: 0;
+  display: flex; align-items: flex-start;
+  will-change: transform;
+}
+.agent-tag {
+  margin: 10px 0 0 -2px;
+  padding: 1px 7px; border-radius: 999px 999px 999px 2px;
+  color: #050505; font-size: 10px; font-weight: 800; line-height: 1.5;
+  white-space: nowrap;
+}
+.agent-cursor.agent-click svg { animation: agent-click 0.3s ease-out; }
+@keyframes agent-click {
+  40% { transform: scale(0.72); }
+}
+.agents-pill {
+  position: fixed; left: 50%; bottom: 14px; z-index: 60;
+  transform: translateX(-50%);
+  display: flex; align-items: center; gap: 7px;
+  border: 1px solid rgba(255,255,255,0.18); border-radius: 999px;
+  background: rgba(13,13,13,0.92); color: rgba(255,255,255,0.85);
+  padding: 6px 14px; font-size: 12px; font-weight: 700;
+  pointer-events: none; white-space: nowrap;
+}
+.agents-dot {
+  width: 8px; height: 8px; border-radius: 999px; background: #22c55e;
+  animation: agents-pulse 1.6s ease-in-out infinite;
+}
+@keyframes agents-pulse {
+  50% { opacity: 0.35; transform: scale(0.8); }
+}
+
+/* Contour du div en cours de construction + étiquette <div> */
+.agents-on .build-section::before {
+  content: ""; position: absolute; inset: 14px; z-index: 1;
+  border: 1.5px dashed rgba(255,255,255,0.28); border-radius: 20px;
+  opacity: 0; transform: scale(0.99); pointer-events: none;
+  transition: opacity 0.5s ease, transform 0.6s cubic-bezier(0.22,1,0.36,1);
+}
+.agents-on .build-section::after {
+  content: attr(data-div);
+  position: absolute; top: 6px; left: 34px; z-index: 2;
+  background: #050505; padding: 0 8px;
+  font-family: ui-monospace, monospace; font-size: 11px;
+  color: rgba(255,255,255,0.55);
+  opacity: 0; transition: opacity 0.4s ease 0.15s; pointer-events: none;
+}
+.agents-on .build-section.built::before { opacity: 1; transform: scale(1); }
+.agents-on .build-section.built::after { opacity: 1; }
+
+/* Remplissage : chaque élément est "posé" par un curseur, un par un */
+.agents-on [data-build-item] {
+  opacity: 0;
+  transform: translateY(24px) scale(0.98);
+  transition:
+    opacity 0.5s ease calc(var(--d, 0) * 110ms),
+    transform 0.55s cubic-bezier(0.22,1,0.36,1) calc(var(--d, 0) * 110ms);
+}
+.agents-on .built [data-build-item] { opacity: 1; transform: none; }
+
+/* Bandeau compétences défilant */
+.marquee { overflow: hidden; }
+.marquee-track {
+  display: flex; width: max-content;
+  animation: marquee 26s linear infinite;
+}
+.marquee-copy { display: flex; align-items: center; }
+@keyframes marquee {
+  to { transform: translateX(-50%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .agents-layer, .agents-pill { display: none; }
+  .marquee-track { animation: none; }
+}
+
+/* Frappe mot par mot : le texte se construit comme tapé en direct.
+   Mots cachés en visibility (place réservée, zéro saut), révélés un
+   par un par CursorAgents, caret clignotant au point d'insertion.
+   Sans JS / reduced-motion : aucun découpage, texte normal. */
+.type-host { position: relative; }
+.agents-on .type-word { visibility: hidden; }
+.agents-on .type-word.on { visibility: visible; }
+.type-caret {
+  position: absolute; left: 0; top: 0;
+  width: 3px; height: 1em; border-radius: 2px;
+  opacity: 0; pointer-events: none;
+  animation: type-blink 0.75s steps(1) infinite;
+  transition: opacity 0.3s ease;
+}
+@keyframes type-blink {
+  50% { opacity: 0.15; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .type-caret { display: none; }
+  .agents-on .type-word { visibility: visible; }
+}
