@@ -74,3 +74,13 @@ body { background: #050505; color: #f5f5f5; font-family: var(--font-sans); }
   .cube-float, .cube-spin, .constellation-node, .journey-line { animation: none; }
   .type-caret-blink { animation: none; }
 }
+
+/* Cubes projets : rotation douce entre les 4 faces */
+.project-cube { transition: transform 0.7s cubic-bezier(0.22,1,0.36,1); will-change: transform; }
+/* Feuilles de l'arbre des compétences : balancement léger */
+.tree-sway { animation: tree-sway 4.5s ease-in-out infinite; transform-origin: 20% 80%; }
+@keyframes tree-sway { 50% { transform: rotate(-2.5deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .project-cube { transition: none; }
+  .tree-sway { animation: none; }
+}
