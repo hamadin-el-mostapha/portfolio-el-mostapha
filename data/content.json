@@ -110,9 +110,9 @@
         "Vite",
         "TypeScript"
       ],
-      "link": "https://github.com/hamadin-el-mostapha",
+      "link": "https://github.com/hamadin-el-mostapha/memoria-duel",
       "featured": false,
-      "image": "/projet-memoria.svg"
+      "image": "/projet-memoria.webp"
     },
     {
       "id": "realtime-markdown-viewer",
@@ -123,9 +123,9 @@
         "Node.js",
         "Markdown"
       ],
-      "link": "https://github.com/hamadin-el-mostapha",
+      "link": "https://github.com/hamadin-el-mostapha/Realtime-Markdown-Viewer",
       "featured": false,
-      "image": "/projet-markdown.svg"
+      "image": "/projet-markdown.webp"
     }
   ],
   "languages": [
